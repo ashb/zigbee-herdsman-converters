@@ -2429,9 +2429,9 @@ const sonoffExtend = {
         const clusterName = "customClusterEwelink";
         const commandName = "readRecord";
         const exposes = [
-            e.text("24_hours_records", ea.STATE),
-            e.text("30_days_records", ea.STATE),
-            e.text("180_days_records", ea.STATE),
+            e.text("records_24h", ea.STATE),
+            e.text("records_30d", ea.STATE),
+            e.text("records_180d", ea.STATE),
             e
                 .composite("read_swvzf_records", "read_swvzf_records", ea.STATE_SET)
                 .withDescription(
@@ -2579,7 +2579,7 @@ const sonoffExtend = {
             recordIndex: number,
             records: SonoffSwvHistoryRecord[],
             expectedPacketCount: number,
-            stateKey: "24_hours_records" | "30_days_records",
+            stateKey: "records_24h" | "records_30d",
             subCmd: number,
             now: number,
         ): KeyValueAny | undefined => {
@@ -2714,7 +2714,7 @@ const sonoffExtend = {
                     }
                     const request = ieeeAddr ? swvzfReqCache[ieeeAddr]?.[subCmd] : undefined;
                     if (!request || typeof request.startUTC !== "number" || typeof request.endUTC !== "number") {
-                        logger.error(`readSWVZFRecord missing request context for subCmd=${subCmd}; it may have timed out, please try again`, NS);
+                        logger.debug(`readSWVZFRecord missing request context for subCmd=${subCmd}; it may have timed out, please try again`, NS);
                         return;
                     }
                     const startSec = request.startUTC;
@@ -2739,15 +2739,15 @@ const sonoffExtend = {
                         });
                         if (channelCount === 2) {
                             if (!ieeeAddr) {
-                                return {"24_hours_records": value};
+                                return {records_24h: value};
                             }
-                            return cacheMultiPacketRecords(ieeeAddr, recordIndex, value, expectedPacketCount, "24_hours_records", subCmd, now);
+                            return cacheMultiPacketRecords(ieeeAddr, recordIndex, value, expectedPacketCount, "records_24h", subCmd, now);
                         }
 
                         if (ieeeAddr && swvzfReqCache[ieeeAddr]) {
                             delete swvzfReqCache[ieeeAddr][subCmd];
                         }
-                        return {"24_hours_records": value};
+                        return {records_24h: value};
                     }
 
                     // 6 months
@@ -2768,7 +2768,7 @@ const sonoffExtend = {
                         if (ieeeAddr && swvzfReqCache[ieeeAddr]) {
                             delete swvzfReqCache[ieeeAddr][subCmd];
                         }
-                        return {"180_days_records": value};
+                        return {records_180d: value};
                     }
 
                     // 30 days
@@ -2828,10 +2828,10 @@ const sonoffExtend = {
                             });
 
                             if (!ieeeAddr) {
-                                return {"30_days_records": records};
+                                return {records_30d: records};
                             }
 
-                            return cacheMultiPacketRecords(ieeeAddr, recordIndex, records, 3, "30_days_records", subCmd, now);
+                            return cacheMultiPacketRecords(ieeeAddr, recordIndex, records, 3, "records_30d", subCmd, now);
                         }
 
                         if (channelCount === 2) {
@@ -2877,10 +2877,10 @@ const sonoffExtend = {
                                       });
 
                             if (!ieeeAddr) {
-                                return {"30_days_records": records};
+                                return {records_30d: records};
                             }
 
-                            return cacheMultiPacketRecords(ieeeAddr, recordIndex, records, 5, "30_days_records", subCmd, now);
+                            return cacheMultiPacketRecords(ieeeAddr, recordIndex, records, 5, "records_30d", subCmd, now);
                         }
                     }
                 },
