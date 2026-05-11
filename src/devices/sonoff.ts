@@ -192,6 +192,7 @@ interface SonoffSnzb02m {
 interface SonoffSwvzn {
     attributes: {
         childLock: number;
+        lackWaterCloseValveTimeout: number;
         realTimeIrrigationDuration: number;
         realTimeIrrigationVolume: number;
         valveAbnormalState: number;
@@ -5517,6 +5518,7 @@ export const definitions: DefinitionWithExtend[] = [
                     "Automatically shut down the water valve after the water shortage exceeds 30 minutes. Requires firmware version 1.0.4 or later!",
                 valueOff: ["DISABLE", 0],
                 valueOn: ["ENABLE", 30],
+                access: "ALL",
             }),
             sonoffExtend.cyclicTimedIrrigation(),
             sonoffExtend.cyclicQuantitativeIrrigation(),
@@ -6596,6 +6598,7 @@ export const definitions: DefinitionWithExtend[] = [
                 ID: 0xfc11,
                 attributes: {
                     childLock: {name: "childLock", ID: 0x0000, type: Zcl.DataType.BOOLEAN, write: true},
+                    lackWaterCloseValveTimeout: {name: "lackWaterCloseValveTimeout", ID: 0x5011, type: Zcl.DataType.UINT16, write: true, max: 0xffff},
                     realTimeIrrigationDuration: {name: "realTimeIrrigationDuration", ID: 0x5006, type: Zcl.DataType.UINT32},
                     rainDelayEndDatetime: {name: "rainDelayEndDatetime", ID: 0x5014, type: Zcl.DataType.UINT32},
                     hourIrrigationDuration: {name: "hourIrrigationDuration", ID: 0x501c, type: Zcl.DataType.UINT32},
@@ -6644,6 +6647,16 @@ export const definitions: DefinitionWithExtend[] = [
                 valueOn: ["LOCK", 0x01],
                 valueOff: ["UNLOCK", 0x00],
                 entityCategory: "config",
+            }),
+            m.binary<"customClusterEwelink", SonoffSwvzn>({
+                name: "auto_close_when_water_shortage",
+                cluster: "customClusterEwelink",
+                attribute: "lackWaterCloseValveTimeout",
+                description:
+                    "Automatically shut down the water valve after the water shortage exceeds 30 minutes. Requires firmware version 1.0.4 or later!",
+                valueOff: ["DISABLE", 0],
+                valueOn: ["ENABLE", 30],
+                access: "ALL",
             }),
             sonoffExtend.manualDefaultSettings(false),
             sonoffExtend.irrigationPlanSettingsAndReport(false),
